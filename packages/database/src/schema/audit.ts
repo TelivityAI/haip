@@ -56,7 +56,9 @@ export const auditLogs = pgTable('audit_logs', {
   entityId: uuid('entity_id'),
 
   // Who did it
-  userId: uuid('user_id'), // Staff user or API client
+  // IdP subject of the staff user or API client (text since migration 0035: a
+  // generic OIDC subject need not be a UUID — Zitadel's are numeric).
+  userId: text('user_id'),
   userEmail: varchar('user_email', { length: 255 }),
   ipAddress: varchar('ip_address', { length: 45 }),
 
