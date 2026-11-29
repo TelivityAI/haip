@@ -1,7 +1,7 @@
 {
-  "tests": 2710,
-  "files": 321,
+  "tests": 2717,
+  "files": 322,
   "scope": "all workspace packages with a test script",
   "semantics": "passed test cases and files containing at least one passed test; skipped test cases and skipped-only files are excluded",
-  "updatedAt": "2026-11-23T18:46:49.797Z"
+  "updatedAt": "2026-11-29T05:59:40.302Z"
 }
