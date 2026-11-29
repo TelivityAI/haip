@@ -1574,10 +1574,13 @@ export class ReservationService {
 const DUPLICATE_EXTERNAL_CONFIRMATION_INDEX = 'bookings_property_external_channel_unique';
 
 /** A unique violation (23505) on the booking's external-confirmation index —
- *  the node-postgres error itself, or wrapped by Drizzle in `cause`. */
+ *  the driver error itself, or wrapped by Drizzle in `cause`. postgres.js (the
+ *  driver here) names the index in `constraint_name`; node-postgres, in
+ *  `constraint`. */
 export function isDuplicateExternalConfirmation(err: any): boolean {
   for (const e of [err, err?.cause]) {
-    if (e?.code === '23505' && String(e?.constraint ?? '') === DUPLICATE_EXTERNAL_CONFIRMATION_INDEX) {
+    const index = String(e?.constraint_name ?? e?.constraint ?? '');
+    if (e?.code === '23505' && index === DUPLICATE_EXTERNAL_CONFIRMATION_INDEX) {
       return true;
     }
   }

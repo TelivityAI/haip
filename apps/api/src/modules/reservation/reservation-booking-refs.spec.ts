@@ -26,7 +26,8 @@ import { RatePlanService } from '../rate-plan/rate-plan.service';
 const PROPERTY = 'aaaaaaaa-0000-4000-a000-000000000001';
 const ROOM_TYPE = 'rt-001';
 const RATE_PLAN = 'rp-001';
-const DUPLICATE = { code: '23505', constraint: 'bookings_property_external_channel_unique' };
+// postgres.js (the driver here) names the index in `constraint_name`.
+const DUPLICATE = { code: '23505', constraint_name: 'bookings_property_external_channel_unique' };
 
 /** A Drizzle query builder stand-in: every method chains, awaiting resolves `rows`. */
 function chain(rows: unknown[]) {
@@ -97,11 +98,13 @@ describe('isDuplicateExternalConfirmation', () => {
   it('recognises the unique violation on the external-confirmation index, bare or wrapped', () => {
     expect(isDuplicateExternalConfirmation(DUPLICATE)).toBe(true);
     expect(isDuplicateExternalConfirmation({ message: 'Failed query', cause: DUPLICATE })).toBe(true);
+    // node-postgres spells it `constraint`
+    expect(isDuplicateExternalConfirmation({ code: '23505', constraint: DUPLICATE.constraint_name })).toBe(true);
   });
 
   it('does not take another unique index or another error for it', () => {
-    expect(isDuplicateExternalConfirmation({ code: '23505', constraint: 'bookings_confirmation_number_unique' })).toBe(false);
-    expect(isDuplicateExternalConfirmation({ code: '23503', constraint: DUPLICATE.constraint })).toBe(false);
+    expect(isDuplicateExternalConfirmation({ code: '23505', constraint_name: 'bookings_confirmation_number_unique' })).toBe(false);
+    expect(isDuplicateExternalConfirmation({ code: '23503', constraint_name: DUPLICATE.constraint_name })).toBe(false);
     expect(isDuplicateExternalConfirmation(undefined)).toBe(false);
   });
 });
