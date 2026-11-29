@@ -6,6 +6,7 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { securityHeaders } from './common/http/security-headers';
 import { assertSecureConfig } from './common/config/assert-secure-config';
 import { preloadBookingRequestsModules } from './booking-requests.bootstrap';
+import { installGracefulShutdown } from './common/process/graceful-shutdown';
 
 function corsOrigins(): boolean | string[] {
   const raw = process.env['CORS_ORIGINS'];
@@ -28,6 +29,9 @@ async function bootstrap() {
   const { AppModule } = await import('./app.module.js');
 
   const app = await NestFactory.create(AppModule);
+
+  // Close on SIGTERM/SIGINT and exit 0 instead of waiting for SIGKILL.
+  installGracefulShutdown(app);
 
   // Security response headers (helmet-equivalent defaults).
   app.use(securityHeaders());
