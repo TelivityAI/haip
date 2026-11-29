@@ -216,9 +216,23 @@ export class ReservationService {
 
       return { ...reservation, booking };
     };
-    const result = tx
-      ? await createInTransaction(tx)
-      : await this.db.transaction(createInTransaction);
+    let result: any;
+    try {
+      result = tx
+        ? await createInTransaction(tx)
+        : await this.db.transaction(createInTransaction);
+    } catch (err: any) {
+      // The (property, externalConfirmation, channelCode) unique index is the
+      // idempotency key of a create from another system. Hitting it means this
+      // booking already exists: say so (409) instead of an opaque 500, so the
+      // caller can look it up by externalConfirmation and adopt it.
+      if (isDuplicateExternalConfirmation(err)) {
+        throw new ConflictException(
+          `A booking with externalConfirmation "${dto.externalConfirmation}" already exists for channel "${dto.channelCode}"`,
+        );
+      }
+      throw err;
+    }
 
     // Emit reservation.created so channel manager / ARI can push updated availability.
     if (!tx) {
@@ -1307,6 +1321,10 @@ export class ReservationService {
         ratePlan: ratePlans,
         room: rooms,
         confirmationNumber: bookings.confirmationNumber,
+        // The booking's origin, so a caller that created it can recognise it.
+        externalConfirmation: bookings.externalConfirmation,
+        source: bookings.source,
+        channelCode: bookings.channelCode,
       })
       .from(reservations)
       .leftJoin(guests, eq(reservations.guestId, guests.id))
@@ -1386,6 +1404,9 @@ export class ReservationService {
           roomTypeName: roomTypes.name,
           ratePlanName: ratePlans.name,
           confirmationNumber: bookings.confirmationNumber,
+          externalConfirmation: bookings.externalConfirmation,
+          source: bookings.source,
+          channelCode: bookings.channelCode,
         })
         .from(reservations)
         .leftJoin(guests, eq(reservations.guestId, guests.id))
@@ -1407,6 +1428,9 @@ export class ReservationService {
       ...r.reservation,
       cardGuarantee: resolveReservationCardGuarantee(r.reservation),
       confirmationNumber: r.confirmationNumber ?? null,
+      externalConfirmation: r.externalConfirmation ?? null,
+      source: r.source ?? null,
+      channelCode: r.channelCode ?? null,
       guestName: r.guestFirstName ? `${r.guestFirstName} ${r.guestLastName}` : null,
       guest: r.guestFirstName
         ? {
@@ -1545,4 +1569,17 @@ export class ReservationService {
     const authTag = cipher.getAuthTag().toString('hex');
     return { encrypted, iv: iv.toString('hex'), authTag };
   }
+}
+
+const DUPLICATE_EXTERNAL_CONFIRMATION_INDEX = 'bookings_property_external_channel_unique';
+
+/** A unique violation (23505) on the booking's external-confirmation index —
+ *  the node-postgres error itself, or wrapped by Drizzle in `cause`. */
+export function isDuplicateExternalConfirmation(err: any): boolean {
+  for (const e of [err, err?.cause]) {
+    if (e?.code === '23505' && String(e?.constraint ?? '') === DUPLICATE_EXTERNAL_CONFIRMATION_INDEX) {
+      return true;
+    }
+  }
+  return false;
 }
