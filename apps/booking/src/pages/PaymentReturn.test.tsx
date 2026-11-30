@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import { PaymentReturn } from './PaymentReturn';
@@ -38,10 +38,20 @@ describe('hosted payment return without memory or storage', () => {
     expect(screen.queryByText('Booking confirmed')).toBeNull();
   });
   it('polls a processing payment automatically until authorization arrives', async () => {
-    status.mockResolvedValueOnce({ status: 'processing' }).mockResolvedValue({ status: 'succeeded' });
-    show();
-    await screen.findByText('Payment authorized', {}, { timeout: 4500 });
-    expect(status).toHaveBeenCalledTimes(2);
+    vi.useFakeTimers();
+    try {
+      status.mockResolvedValueOnce({ status: 'processing' }).mockResolvedValue({ status: 'succeeded' });
+      show();
+      await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+      expect(screen.getByText('Confirming your payment')).toBeTruthy();
+      expect(status).toHaveBeenCalledTimes(1);
+      await act(async () => { await vi.advanceTimersByTimeAsync(3000); });
+      await act(async () => { await vi.advanceTimersByTimeAsync(1); });
+      expect(screen.getByText('Payment authorized')).toBeTruthy();
+      expect(status).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
   it('shows booking confirmed only when the reservation is confirmed', async () => {
     status.mockResolvedValue({ status: 'succeeded', reservationStatus: 'confirmed' });
