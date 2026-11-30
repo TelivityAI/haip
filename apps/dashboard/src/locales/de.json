@@ -228,10 +228,51 @@
     "status": "Status"
   },
   "dashboard": {
+    "activeAgents": "{{count}} active agents",
+    "adr": "ADR",
+    "arrivals": "Anreisen",
+    "availableRooms": "Freie Zimmer",
+    "averageDailyRate": "Average Daily Rate",
+    "departures": "Abreisen",
+    "inHouse": "In-House",
     "occupancy": "Belegung",
+    "occupiedOfRooms": "{{occupied}} von {{total}} Zimmern",
+    "pendingDecisions": "{{count}} pending decisions",
+    "portfolio": {
+      "acrossAllProperties": "Across all properties",
+      "adr": "Portfolio ADR",
+      "arrivalsAndDepartures": "{{arrivals}} arrivals · {{departures}} departures",
+      "occupancy":  "Belegung der Hotelgruppe",
+      "property": "Hotel",
+      "propertyBreakdown": "Property Breakdown",
+      "propertyCount": "{{count}} Hotels",
+      "revenue": "Revenue",
+      "revenueByProperty": "Revenue pro Hotel",
+      "revpar": "Portfolio RevPAR",
+      "title": "Portfolio Dashboard",
+      "totalRevenueToday": "Total Revenue Today",
+      "weightedAverage": "Weighted average"
+    },
+    "recentActivityLive": "Recent Activity (Live)",
+    "revenueBreakdown": "Zimmer + F&B + anderes",
     "revenueIntelligence": "Revenue Intelligence",
+    "revenuePerAvailableRoom": "Revenue je freiem Zimmer",
+    "revenueToday": "Revenue heute",
     "revpar": "RevPAR",
-    "waitingForEvents": "Warte auf Echtzeitereignisse…"
+    "roomStatus": "Zimmer Status",
+    "roomStatuses": {
+      "clean": "Sauber",
+      "guest_ready": "Gast Ready",
+      "inspected": "Inspiziert",
+      "occupied": "Belegt",
+      "out_of_order": "Out Of Order",
+      "out_of_service": "Out Of Service",
+      "vacant_clean": "Vacant Sauber",
+      "vacant_dirty": "Vacant UNREIN"
+    },
+    "selectProperty": "Wählen Sie eine Hotel aus, um das Dashboard anzuzeigen",
+    "viewRevenueManagement": "View Revenue Management",
+    "waitingForEvents": "Waiting for real-time events…"
   },
   "folios": {
     "confirmRefund": "Diese Zahlung erstatten?",
