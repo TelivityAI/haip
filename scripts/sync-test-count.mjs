@@ -10,7 +10,7 @@
  *
  * Counts come from vitest's JSON reporter (reliable in CI; no log parsing).
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -83,6 +83,43 @@ function discoverTestPackagePaths() {
   return selectTestPackagePaths(JSON.parse(result.stdout));
 }
 
+function summarizeFailures(report) {
+  const lines = [];
+  for (const file of report.testResults ?? []) {
+    for (const test of file.assertionResults ?? []) {
+      if (test.status !== 'failed') continue;
+      const location = file.name ? relative(root, file.name) : 'unknown file';
+      lines.push(`  ✕ ${test.fullName || test.title} (${location})`);
+      const message = (test.failureMessages ?? []).join('\n').trim().split('\n').slice(0, 3).join('\n    ');
+      if (message) lines.push(`    ${message}`);
+    }
+  }
+  if (lines.length === 0) {
+    // Crashes and unhandled errors fail the suite without a failed assertion.
+    const detail = `${report.errorMessage ?? ''}`.trim().split('\n').slice(0, 3).join('\n    ');
+    lines.push(`  ${report.numFailedTests ?? 0} test(s) failed, no assertion detail in the report`);
+    if (detail) lines.push(`    ${detail}`);
+  }
+  return lines.join('\n');
+}
+
+function readFailedReport(outFile) {
+  if (!existsSync(outFile)) return null;
+  try {
+    return JSON.parse(readFileSync(outFile, 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * A stale report from an earlier green run would make a later crash look like a
+ * pass (no failing assertions), so each package starts from a clean slate.
+ */
+function clearStaleReport(outFile) {
+  rmSync(outFile, { force: true });
+}
+
 function runTestsAndCollectCounts() {
   mkdirSync(countDir, { recursive: true });
   const env = testEnv();
@@ -92,6 +129,7 @@ function runTestsAndCollectCounts() {
   for (const cwd of discoverTestPackagePaths()) {
     const workspacePath = relative(root, cwd);
     const outFile = join(countDir, `${workspacePath.replaceAll(/[\\/]/g, '-')}.json`);
+    clearStaleReport(outFile);
 
     const result = spawnSync(
       'pnpm',
@@ -103,7 +141,11 @@ function runTestsAndCollectCounts() {
     if (log.trim()) process.stdout.write(log);
 
     if (result.status !== 0) {
-      throw new Error(`Tests failed in ${workspacePath}`);
+      // The JSON reporter swallows the failure detail, so surface it here.
+      const report = readFailedReport(outFile);
+      throw new Error(
+        `Tests failed in ${workspacePath}:\n${summarizeFailures(report ?? {})}`,
+      );
     }
 
     if (!existsSync(outFile)) {
