@@ -96,6 +96,7 @@
     "users": "Users"
   },
   "bookingEngine": {
+    "accentColor": "Accent Color",
     "active": "active",
     "autoConfirm": "Auto-confirm paid bookings",
     "branding": "Branding",
@@ -125,7 +126,6 @@
     "noRoomTypes": "No room types",
     "percentageLabel": "Percentage",
     "primaryColor": "Primary Color",
-    "accentColor": "Accent Color",
     "promptLabel": "Label for this publishable key (e.g. \"Marketing site\")",
     "publishableKeys": "Publishable Keys",
     "ratePlans": "Rate Plans",
@@ -835,6 +835,7 @@
     },
     "uploadRoomingList": "Upload Rooming List"
   },
+  ######
   "guests": {
     "ageYears": "{{age}} years",
     "changeGuest": "Change selected guest",
