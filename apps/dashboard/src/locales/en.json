@@ -2370,4 +2370,4 @@
     "removed": "Calendar removed.",
     "removeWarning": "Remove this calendar? An import calendar’s blocked dates will be deleted and those dates may become bookable. An export calendar’s URL will stop working."
   }
-},
+}

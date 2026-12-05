@@ -2370,4 +2370,4 @@
     "removed": "Kalender entfernt.",
     "removeWarning": "Kalender wirklich entfernen? Bei Import-Kalendern werden alle Sperrtermine gelöscht und die betroffenen Zeiträume können wieder buchbar werden. Bei Export-Kalendern wird die URL ungültig."
   }
-},
+}
