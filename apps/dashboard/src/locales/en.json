@@ -835,8 +835,7 @@
     },
     "uploadRoomingList": "Upload Rooming List"
   },
-  ######
-  "guests": {
+    "guests": {
     "ageYears": "{{age}} years",
     "changeGuest": "Change selected guest",
     "company": "Company",
@@ -991,6 +990,8 @@
     "nationality": "Nationality"
   },
   "header": {
+    "allProperties": "All Properties",
+    "help": "Help",
     "language": "Language",
     "logout": "Logout",
     "notifications": "Notifications",
@@ -999,9 +1000,7 @@
     "selectProperty": "Select Property",
     "statusLive": "Live",
     "statusOffline": "Offline",
-    "user": "user",
-    "allProperties": "All Properties",
-    "help": "Help"
+    "user": "user"   
   },
   "houseAccounts": {
     "accounts": "Accounts",
@@ -1349,15 +1348,15 @@
         "manage": "Assign / Inspect Housekeeping",
         "read": "View Housekeeping"
       },
-      "ops": {
-        "manage": "Manage Property Ops",
-        "read": "View Property Ops"
-      },
-      "media": {
+       "media": {
         "manage": "Manage Property Photos"
       },
       "nightaudit": {
         "run": "Run Night Audit"
+      },
+      "ops": {
+        "manage": "Manage Property Ops",
+        "read": "View Property Ops"
       },
       "rateplans": {
         "manage": "Manage Rate Plans",
@@ -2371,4 +2370,4 @@
     "removed": "Calendar removed.",
     "removeWarning": "Remove this calendar? An import calendar’s blocked dates will be deleted and those dates may become bookable. An export calendar’s URL will stop working."
   }
-}
+},
