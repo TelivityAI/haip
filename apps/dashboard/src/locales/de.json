@@ -2,7 +2,7 @@
   "accounting": {
     "actions": "Aktionen",
     "add": "Hinzufügen",
-    "addGlCode": "Sachkonto hinzufügen",
+    "addGlCode": "Buchungskonto hinzufügen",
     "aging": "Fälligkeitsanalyse",
     "amount": "Betrag",
     "appliesTo": "Gilt für (optional)",
@@ -17,8 +17,8 @@
     "closed": "geschlossen",
     "code": "Code",
     "codeKinds": {
-     "gl": "GL code",
-     "transaction": "Transaction Code"
+     "gl": "Buchungskonto",
+     "transaction": "Transaktion Code"
     },
     "confirmArchiveCode": "Code archivieren? Der Code bleibt für bestehende Einträge sichtbar, kann jedoch nicht mehr für neue Buchungen ausgewählt werden.",
     "confirmCloseLedger": "Dieses Firmenkonto abschließen? Es wird in den Standardansichten nicht mehr angezeigt.",
@@ -27,11 +27,11 @@
     "csvExports": "CSV Exporte",
     "depositActions": "Anzahlungsaktionen — ${{amount}}",
     "deposits": "Anzahlungen",
-    "editGlCode": "Sachkonto bearbeiten",
+    "editGlCode": "Buchungskonto bearbeiten",
     "folioIdPlaceholder": "Gästekonto-ID (optional zum Anwenden)",
     "folioLedgerTrialBalance": "Gästekonto-Saldenliste",
     "forfeit": "Einbehalten",
-    "glCodes": "Sachkonten Nummern",
+    "glCodes": "Buchungskonten Nummern",
     "liveTrialBalance": "Aktuelle Saldenbilanz",
     "loadingAgingReport": "Fälligkeitsbericht wird geladen…",
     "name": "Name",
@@ -56,7 +56,7 @@
     "sourceFolioIdPlaceholder": "Quell-Gästekonto-ID",
     "title": "Buchhaltung",
     "total": "Summe",
-    "transactionIdPlaceholder": "Transaction ID",
+    "transactionIdPlaceholder": "Transaktion ID",
     "transfer": "Übertragen",
     "transferBalance": "Saldo übertragen"
   },
@@ -65,7 +65,7 @@
     "addUser": "Benutzer hinzufügen",
     "couldNotCreateRole": "Benutzergruppe konnte nicht erstellt werden (Schlüssel existiert bereits).",
     "couldNotCreateUser": "Benutzer konnte nicht erstellt werden (E-Mail existiert bereits).",
-    "createRole": "Benutzergruppeerstellen",
+    "createRole": "Benutzergruppe erstellen",
     "createUser": "Benutzer erstellen",
     "creating": "Erstellen…",
     "delete": "Löschen",
@@ -465,9 +465,9 @@
       "arrivalsAndDepartures": "{{arrivals}} Anreisen · {{departures}} Abreisen",
       "occupancy": "Portfolio Occupancy",
       "property": "Hotel",
-      "propertyBreakdown": "Property Breakdown",
+      "propertyBreakdown": "Hotelaufschlüsselung",
       "propertyCount": "{{count}} Hotels",
-      "revenue": "Revenue",
+      "revenue": "Umsatz",
       "revenueByProperty": "Umsatz nach Immobilie",
       "revpar": "Portfolio RevPAR",
       "title": "Portfolio Dashboard",
@@ -1247,7 +1247,7 @@
   "ratePlans": "Ratepläne",
   "reports": "Berichte",
   "reservations": "Reservierungen",
-  "revenueManagement": "Revenue Management",
+  "revenueManagement": "Umsatz Management",
   "reviews": "Gästebewertungen",
   "rooms": "Zimmer",
   "settings": "Einstellungen",
@@ -1292,7 +1292,7 @@
       "ratePlans": "Ratenpläne",
       "reports": "Berichte",
       "reservations": "Reservierungen",
-      "revenue": "Revenue-Management",
+      "revenue": "Umsatz Management",
       "reviews": "Bewertungen",
       "rooms": "Zimmer",
       "settings": "Einstellungen",
@@ -1370,7 +1370,7 @@
         "write": "Reservierungen erstellen / ändern"
       },
       "revenue": {
-        "manage": "Revenue-Management"
+        "manage": "Umsatz Management"
       },
       "reviews": {
         "manage": "Bewertungen verwalten"
@@ -1671,7 +1671,7 @@
     "housekeepingOptimizer": "Housekeeping-Optimierung",
     "nightAuditAnomaly": "Night-Audit-Anomalien",
     "overbooking": "Überbuchungssteuerung",
-    "revenueManager": "Revenue Manager"
+    "revenueManager": "Umsatzmanagement"
   },
   "aiAnalyzing": "HAIP KI analysiert…",
   "aiRecommendations": "KI-Empfehlungen",
@@ -1702,11 +1702,11 @@
   },
   "noAgentDecisions": "Noch keine Agentenentscheidungen vorhanden. Starten Sie einen Agenten, um Empfehlungen zu erhalten.",
   "noPerformanceData": "Noch keine Leistungsdaten vorhanden.",
-  "noRManagerRuns": "Noch keine Revenue-Manager-Läufe vorhanden. Starten Sie den Revenue Manager für eine Preisstrategie.",
+  "noRManagerRuns": "Noch keine Umsatz-Manager-Läufe vorhanden. Starten Sie den Umsatz-Manager für eine Preisstrategie.",
   "noRunsYet": "Noch keine Ausführungen",
   "onAutopilot": "{{count}} im Autopilot",
-  "orchestrationGraph": "Revenue-Management-Diagramm",
-  "orchestrationGraphHint": "Nachfragedaten steuern die Einflussfaktoren. Der Revenue Manager erstellt daraus eine Gesamtstrategie.",
+  "orchestrationGraph": "Umsatz-Management-Diagramm",
+  "orchestrationGraphHint": "Nachfragedaten steuern die Einflussfaktoren. Der Umsatz-Manager erstellt daraus eine Gesamtstrategie.",
   "orchestrationHorizon": "Ø Prognosezeitraum (Tage)",
   "orchestrationLevers": "Einflussfaktoren (letzte Ausführungen)",
   "orchestrationSummary": "Management-Zusammenfassung",
@@ -1716,10 +1716,10 @@
   "recentDecisions": "Aktuelle Entscheidungen",
   "reject": "Ablehnen",
   "rejected": "Abgelehnt",
-  "rmanagerRuns": "Revenue-Manager-Läufe",
+  "rmanagerRuns": "Umsatz-Manager-Läufe",
   "runNow": "Jetzt ausführen",
   "status": "Status",
-  "title": "Revenue Management",
+  "title": "Umsatz Management",
   "totalDecisions": "Entscheidungen gesamt",
   "type": "Typ"
 },
@@ -2335,7 +2335,7 @@
     "saved": "Kalender gespeichert.",
     "loading": "Kalender werden geladen…",
     "loadFailed": "Kalender konnten nicht geladen werden. Bitte Berechtigung prüfen und Liste aktualisieren.",
-    "noPermission": "Der Zugriff auf iCal-Kalender erfordert Administrator- oder Revenue-Manager-Rechte.",
+    "noPermission": "Der Zugriff auf iCal-Kalender erfordert Administrator- oder Umsatz-Manager-Rechte.",
     "empty": "Keine iCal-Kalender vorhanden",
     "emptyHelp": "Import-Kalender für externe Sperrtermine oder Export-Kalender für Direktbuchungen anlegen.",
     "emptyReadOnly": "Bitten Sie einen Administrator, einen Kalender für dieses Hotel anzulegen.",
