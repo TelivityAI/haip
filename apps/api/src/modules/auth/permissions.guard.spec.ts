@@ -84,4 +84,77 @@ describe('PermissionsGuard', () => {
     await expect(guard.canActivate(ctx(req))).rejects.toBeInstanceOf(BadRequestException);
     expect(permissions.getEffectivePermissions).not.toHaveBeenCalled();
   });
+
+  // ── POST /api/v1/guests (Remy's guests.create) ────────────────────────────
+  // CreateGuestDto has no propertyId field and the ValidationPipe forbids unknown body keys, so
+  // the caller must send propertyId in the QUERY. These pin the two failure modes that produced
+  // the reported "Execution failed: HAIP POST /api/v1/guests failed: HTTP 403".
+  describe('guest create scoping', () => {
+    const PROP_A = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+    const PROP_B = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+
+    it('authorizes a create whose propertyId is only in the query', async () => {
+      reflector.getAllAndOverride.mockReturnValue(['guests.write']);
+      permissions.findLocalUser.mockResolvedValue({ id: 'u1' });
+      permissions.getEffectivePermissions.mockResolvedValue(['guests.write']);
+      const req = {
+        method: 'POST',
+        user: { sub: 'kc-1' },
+        params: {},
+        query: { propertyId: PROP_A },
+        body: { firstName: 'Emin', lastName: 'Hamzagic', email: 'emin@example.com' },
+      };
+
+      await expect(guard.canActivate(ctx(req))).resolves.toBe(true);
+      expect(permissions.getEffectivePermissions).toHaveBeenCalledWith('u1', PROP_A);
+    });
+
+    it('forbids a create with no propertyId anywhere', async () => {
+      reflector.getAllAndOverride.mockReturnValue(['guests.write']);
+      permissions.findLocalUser.mockResolvedValue({ id: 'u1' });
+      const req = {
+        method: 'POST',
+        user: { sub: 'kc-1' },
+        params: {},
+        query: {},
+        body: { firstName: 'Emin', lastName: 'Hamzagic', email: 'emin@example.com' },
+      };
+
+      await expect(guard.canActivate(ctx(req))).rejects.toBeInstanceOf(ForbiddenException);
+      expect(permissions.getEffectivePermissions).not.toHaveBeenCalled();
+    });
+
+    it('forbids a create authorized at a different property', async () => {
+      reflector.getAllAndOverride.mockReturnValue(['guests.write']);
+      permissions.findLocalUser.mockResolvedValue({ id: 'u1' });
+      // The caller only holds guests.write at B.
+      permissions.getEffectivePermissions.mockImplementation(async (_u: string, propertyId: string) =>
+        propertyId === PROP_B ? ['guests.write'] : [],
+      );
+      const req = {
+        method: 'POST',
+        user: { sub: 'kc-1' },
+        params: {},
+        query: { propertyId: PROP_A },
+        body: { firstName: 'Emin', lastName: 'Hamzagic', email: 'emin@example.com' },
+      };
+
+      await expect(guard.canActivate(ctx(req))).rejects.toBeInstanceOf(ForbiddenException);
+    });
+
+    it('forbids a create when the caller only holds guests.read', async () => {
+      reflector.getAllAndOverride.mockReturnValue(['guests.write']);
+      permissions.findLocalUser.mockResolvedValue({ id: 'u1' });
+      permissions.getEffectivePermissions.mockResolvedValue(['guests.read']);
+      const req = {
+        method: 'POST',
+        user: { sub: 'kc-1' },
+        params: {},
+        query: { propertyId: PROP_A },
+        body: { firstName: 'Emin', lastName: 'Hamzagic', email: 'emin@example.com' },
+      };
+
+      await expect(guard.canActivate(ctx(req))).rejects.toBeInstanceOf(ForbiddenException);
+    });
+  });
 });
