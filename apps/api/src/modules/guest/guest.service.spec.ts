@@ -274,6 +274,30 @@ describe('GuestService', () => {
     });
   });
 
+  describe('exportGuestData', () => {
+    it('exports a ZIP archive containing guest-export.json and writes an audit log', async () => {
+      const bundle = await service.exportGuestData(mockGuest.id, PROPERTY_ID);
+      expect(bundle.mimeType).toBe('application/zip');
+      expect(bundle.filename).toMatch(/^guest-export-Smith_550e8400\.zip$/);
+      expect(bundle.buffer.subarray(0, 2).toString('ascii')).toBe('PK');
+      expect(bundle.buffer.includes(Buffer.from('guest-export.json'))).toBe(true);
+      expect(bundle.payload['guestId']).toBe(mockGuest.id);
+      expect(bundle.payload['propertyId']).toBe(PROPERTY_ID);
+      expect(mockDb.insert).toHaveBeenCalled();
+      const auditValues = mockDb.insert.mock.results[0].value.values.mock.calls[0][0];
+      expect(auditValues.action).toBe('export');
+      expect(auditValues.description).toBe('gdpr_export');
+    });
+
+    it('throws NotFoundException when guest is not linked to the property', async () => {
+      const scopedDb = createMockDb({ reservationLink: [] });
+      const svc = await makeService(scopedDb);
+      await expect(svc.exportGuestData(mockGuest.id, PROPERTY_ID)).rejects.toThrow(
+        NotFoundException,
+      );
+    });
+  });
+
   describe('search', () => {
     it('should return paginated results scoped to property', async () => {
       // search() issues four select() calls:
