@@ -613,3 +613,41 @@ describe('HousekeepingService.getOpsForecast', () => {
     expect(result.expectedStayovers).toBe(0);
   });
 });
+
+describe('HousekeepingService.generateDirtyRoomTasks', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('creates checkout tasks for vacant dirty rooms without open tasks and skips existing ones', async () => {
+    mockRoomStatusService.getRoomsByStatus.mockResolvedValueOnce([
+      { id: 'room-001', number: '101' },
+      { id: 'room-002', number: '102' },
+    ]);
+    const db = createMockDb({
+      selectResult: [
+        [{ id: 'existing-task' }], // room-001 already has an open checkout task
+        [],                        // room-002 has no open checkout task
+        [{ id: 'room-002' }],      // FK check in create()
+        [{ isAccessible: false }], // room lookup in create()
+        [],                        // VIP check in create()
+      ],
+    });
+    const svc = await createService(db);
+    const result = await svc.generateDirtyRoomTasks('prop-001', '2026-12-24');
+
+    expect(result).toEqual({ created: 1, skipped: 1, dirty: 2 });
+    expect(mockRoomStatusService.getRoomsByStatus).toHaveBeenCalledWith('prop-001', 'vacant_dirty');
+    expect(db.insert).toHaveBeenCalledTimes(1);
+  });
+
+  it('returns zeroes when there are no vacant dirty rooms', async () => {
+    mockRoomStatusService.getRoomsByStatus.mockResolvedValueOnce([]);
+    const db = createMockDb();
+    const svc = await createService(db);
+    const result = await svc.generateDirtyRoomTasks('prop-001', '2026-12-24');
+
+    expect(result).toEqual({ created: 0, skipped: 0, dirty: 0 });
+    expect(db.insert).not.toHaveBeenCalled();
+  });
+});

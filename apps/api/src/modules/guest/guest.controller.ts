@@ -10,6 +10,8 @@ import {
   Body,
   Query,
   ParseUUIDPipe,
+  StreamableFile,
+  Header,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiQuery } from '@nestjs/swagger';
 import { RequirePermissions } from '../auth/permissions.decorator';
@@ -37,6 +39,28 @@ export class GuestController {
     @Query() dto: SearchGuestsDto,
   ) {
     return this.guestService.search(propertyId, dto);
+  }
+
+  @Get(':id/export')
+  @RequirePermissions('guests.read')
+  @ApiOperation({
+    summary:
+      'GDPR data export — downloads profile, stays, folios, documents, and consents as a ZIP archive',
+  })
+  @ApiQuery({ name: 'propertyId', required: true })
+  @ApiResponse({ status: 200, description: 'ZIP archive containing guest-export.json' })
+  @ApiResponse({ status: 404, description: 'Guest not found at this property' })
+  @Header('Cache-Control', 'no-store')
+  async exportGuest(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query('propertyId', ParseUUIDPipe) propertyId: string,
+    @AuditActorCtx() actor: AuditActor,
+  ): Promise<StreamableFile> {
+    const bundle = await this.guestService.exportGuestData(id, propertyId, actor);
+    return new StreamableFile(bundle.buffer, {
+      type: bundle.mimeType,
+      disposition: `attachment; filename="${bundle.filename}"`,
+    });
   }
 
   @Get(':id/stays')

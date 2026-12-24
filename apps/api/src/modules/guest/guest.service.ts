@@ -1,11 +1,29 @@
 import { Injectable, Inject, NotFoundException } from '@nestjs/common';
 import { eq, ilike, or, and, sql, inArray, desc } from 'drizzle-orm';
-import { guests, reservations, reservationGuests, auditLogs, bookings, rooms } from '@telivityhaip/database';
+import {
+  guests,
+  reservations,
+  reservationGuests,
+  folios,
+  charges,
+  payments,
+  auditLogs,
+  bookings,
+  rooms,
+} from '@telivityhaip/database';
 import { DRIZZLE } from '../../database/database.module';
 import { actorFields, type AuditActor } from '../../common/audit/audit-actor';
 import { CreateGuestDto } from './dto/create-guest.dto';
 import { UpdateGuestDto } from './dto/update-guest.dto';
 import { SearchGuestsDto } from './dto/search-guests.dto';
+import { buildZip } from './zip-store';
+
+export type GuestExportBundle = {
+  filename: string;
+  mimeType: string;
+  buffer: Buffer;
+  payload: Record<string, unknown>;
+};
 
 /**
  * GuestService
@@ -212,6 +230,160 @@ export class GuestService {
       throw new NotFoundException(`Guest ${id} not found`);
     }
     return guest;
+  }
+
+  async exportGuestData(
+    id: string,
+    propertyId: string,
+    actor?: AuditActor,
+  ): Promise<GuestExportBundle> {
+    const guest = await this.findById(id, propertyId);
+
+    const primaryStays = await this.db
+      .select()
+      .from(reservations)
+      .where(and(eq(reservations.guestId, id), eq(reservations.propertyId, propertyId)));
+
+    const occupantLinks = await this.db
+      .select({ reservationId: reservationGuests.reservationId })
+      .from(reservationGuests)
+      .where(
+        and(eq(reservationGuests.guestId, id), eq(reservationGuests.propertyId, propertyId)),
+      );
+
+    const occupantIds = occupantLinks
+      .map((r: { reservationId: string }) => r.reservationId)
+      .filter((rid: string) => !primaryStays.some((s: { id: string }) => s.id === rid));
+
+    let occupantStays: Record<string, unknown>[] = [];
+    if (occupantIds.length > 0) {
+      occupantStays = await this.db
+        .select()
+        .from(reservations)
+        .where(
+          and(eq(reservations.propertyId, propertyId), inArray(reservations.id, occupantIds)),
+        );
+    }
+
+    const stays = [...primaryStays, ...occupantStays] as Record<string, unknown>[];
+
+    const folioRows = await this.db
+      .select()
+      .from(folios)
+      .where(and(eq(folios.propertyId, propertyId), eq(folios.guestId, id)));
+
+    const folioIds = folioRows.map((f: { id: string }) => f.id);
+    let chargeRows: Record<string, unknown>[] = [];
+    let paymentRows: Record<string, unknown>[] = [];
+    if (folioIds.length > 0) {
+      chargeRows = await this.db
+        .select()
+        .from(charges)
+        .where(and(eq(charges.propertyId, propertyId), inArray(charges.folioId, folioIds)));
+      paymentRows = await this.db
+        .select()
+        .from(payments)
+        .where(and(eq(payments.propertyId, propertyId), inArray(payments.folioId, folioIds)));
+    }
+
+    const foliosOut = folioRows.map((f: Record<string, unknown>) => ({
+      ...f,
+      charges: chargeRows.filter((c) => c['folioId'] === f['id']),
+      payments: paymentRows.filter((p) => p['folioId'] === f['id']),
+    }));
+
+    const reservationIdDocuments = stays
+      .filter((s) => s['guestIdDocument'] != null || s['registrationData'] != null)
+      .map((s) => ({
+        reservationId: s['id'],
+        guestIdDocument: s['guestIdDocument'] ?? null,
+        registrationData: s['registrationData'] ?? null,
+        registrationSubmittedAt: s['registrationSubmittedAt'] ?? null,
+      }));
+
+    const registrationSignatures = stays
+      .map((s) => {
+        const rd = (s['registrationData'] ?? {}) as Record<string, unknown>;
+        const sig = rd['signature'];
+        if (!sig || typeof sig !== 'object') return null;
+        return {
+          reservationId: s['id'],
+          ...(sig as Record<string, unknown>),
+        };
+      })
+      .filter(Boolean);
+
+    const registrationSigned = stays
+      .filter((s) => s['registrationSignedAt'] != null)
+      .map((s) => ({
+        reservationId: s['id'],
+        registrationSignedAt: s['registrationSignedAt'],
+      }));
+
+    let bookingRequestConsents: Record<string, unknown>[] = [];
+    if (guest.email && typeof this.db.execute === 'function') {
+      try {
+        const br = await this.db.execute(sql`
+          SELECT id, consent_text, consent_version, consented_at, created_at
+          FROM booking_requests
+          WHERE property_id = ${propertyId}::uuid
+            AND lower(guest_email) = lower(${guest.email})
+            AND consented_at IS NOT NULL
+          ORDER BY consented_at ASC
+        `);
+        bookingRequestConsents = (br?.rows ?? br ?? []) as Record<string, unknown>[];
+      } catch {
+        bookingRequestConsents = [];
+      }
+    }
+
+    const payload: Record<string, unknown> = {
+      exportedAt: new Date().toISOString(),
+      propertyId,
+      guestId: id,
+      profile: { ...guest },
+      stays,
+      folios: foliosOut,
+      documents: {
+        idType: guest.idType ?? null,
+        idNumber: guest.idNumber ?? null,
+        idCountry: guest.idCountry ?? null,
+        idExpiry: guest.idExpiry ?? null,
+        registrationData: guest.registrationData ?? null,
+        reservationIdDocuments,
+        registrationSignatures,
+      },
+      consents: {
+        gdprConsentMarketing: guest.gdprConsentMarketing ?? false,
+        gdprConsentDate: guest.gdprConsentDate ?? null,
+        registrationSigned,
+        bookingRequestConsents,
+      },
+    };
+
+    await this.db.insert(auditLogs).values({
+      propertyId,
+      action: 'export',
+      entityType: 'guest',
+      entityId: id,
+      description: 'gdpr_export',
+      newValue: {
+        stayCount: stays.length,
+        folioCount: foliosOut.length,
+        format: 'zip',
+      },
+      ...actorFields(actor),
+    });
+
+    const jsonBuf = Buffer.from(JSON.stringify(payload, null, 2), 'utf8');
+    const zipBuf = buildZip([{ name: 'guest-export.json', data: jsonBuf }]);
+    const safeName = `${String(guest.lastName || 'guest').replace(/[^\w.-]+/g, '_')}_${id.slice(0, 8)}`;
+    return {
+      filename: `guest-export-${safeName}.zip`,
+      mimeType: 'application/zip',
+      buffer: zipBuf,
+      payload,
+    };
   }
 
   async delete(id: string, propertyId: string, actor?: AuditActor) {

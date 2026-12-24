@@ -78,6 +78,15 @@ export class HousekeepingController {
     return this.housekeepingService.generateStayoverTasks(body.propertyId, body.serviceDate);
   }
 
+  @Post('/generate-dirty-room-tasks')
+  @RequirePermissions('housekeeping.manage')
+  @ApiOperation({ summary: 'Generate checkout tasks for vacant dirty rooms' })
+  generateDirtyRoomTasks(
+    @Body() body: { propertyId: string; serviceDate: string },
+  ) {
+    return this.housekeepingService.generateDirtyRoomTasks(body.propertyId, body.serviceDate);
+  }
+
   @Post('/auto-assign')
   @RequirePermissions('housekeeping.manage')
   @ApiOperation({ summary: 'Auto-assign pending tasks to housekeepers' })
