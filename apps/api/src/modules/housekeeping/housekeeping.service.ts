@@ -955,6 +955,49 @@ export class HousekeepingService {
     return { created, skipped };
   }
 
+  async generateDirtyRoomTasks(propertyId: string, serviceDate: string) {
+    const resolvedDate = await this.resolveServiceDate(propertyId, serviceDate);
+    const dirtyRooms = await this.roomStatusService.getRoomsByStatus(
+      propertyId,
+      'vacant_dirty',
+    );
+
+    let created = 0;
+    let skipped = 0;
+
+    for (const room of dirtyRooms) {
+      const [existing] = await this.db
+        .select({ id: housekeepingTasks.id })
+        .from(housekeepingTasks)
+        .where(
+          and(
+            eq(housekeepingTasks.propertyId, propertyId),
+            eq(housekeepingTasks.roomId, room.id),
+            eq(housekeepingTasks.serviceDate, new Date(resolvedDate)),
+            eq(housekeepingTasks.type, 'checkout' as any),
+            sql`${housekeepingTasks.status} not in ('completed', 'inspected', 'skipped')`,
+          ),
+        );
+
+      if (existing) {
+        skipped++;
+        continue;
+      }
+
+      await this.create({
+        propertyId,
+        roomId: room.id,
+        type: 'checkout',
+        priority: 5,
+        serviceDate: resolvedDate,
+        notes: 'Generated for vacant dirty room',
+      });
+      created++;
+    }
+
+    return { created, skipped, dirty: dirtyRooms.length };
+  }
+
   @OnEvent('room.status_changed')
   async handleRoomStatusChanged(payload: WebhookPayload) {
     if (payload.data['newStatus'] !== 'vacant_dirty') return;
