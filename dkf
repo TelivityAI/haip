@@ -1,0 +1,11 @@
+[33mcommit 6580bb0dd6dade42c4b814b39945fec4a22ac61f[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m
+Author: bluemoon288 <bluemoon288@web.de>
+Date:   Sat Dec 5 00:14:22 2026 +0100
+
+    Eigene Anpassungen an HAIP
+
+ apps/dashboard/src/locales/de.json | 756 [32m+++++++++++++++++++++++++++++++[m[31m------[m
+ apps/dashboard/src/locales/en.json |   3 [32m+[m[31m-[m
+ docker-compose.auth.yml            |   2 [32m+[m[31m-[m
+ docker-compose.yml                 |   8 [32m+[m[31m-[m
+ 4 files changed, 645 insertions(+), 124 deletions(-)

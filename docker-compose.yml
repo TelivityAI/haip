@@ -61,8 +61,8 @@ services:
       test: ['CMD-SHELL', 'exec 3<>/dev/tcp/localhost/8080 && echo -e "GET /health/ready HTTP/1.1\r\nHost: localhost\r\n\r\n" >&3 && cat <&3 | grep -q "UP"']
       interval: 10s
       timeout: 5s
-      retries: 10
-      start_period: 30s
+      retries: 20
+      start_period: 120s
 
   # One-shot DB init — pushes the schema and seeds the demo hotel, then exits.
   # Runs the compiled scripts from the production image (no tsx/source needed).
@@ -79,14 +79,14 @@ services:
     container_name: haip-init
     # Also applies the optional booking-requests package migrations when the
     # deployment flag is on (see packages/booking-requests/README.md).
-    command: sh -c "node packages/database/dist/run-migrations.js && node packages/database/dist/seed.js && if [ \"$$HAIP_BOOKING_REQUESTS\" = 'true' ]; then node packages/booking-requests/dist/database/migrate.js; fi"
+    command: sh -c "node packages/database/dist/run-migrations.js && if [ \"$$HAIP_BOOKING_REQUESTS\" = 'true' ]; then node packages/booking-requests/dist/database/migrate.js; fi"
     environment:
       DATABASE_URL: postgresql://haip:haip@postgres:5432/haip
       HAIP_BOOKING_REQUESTS: ${HAIP_BOOKING_REQUESTS:-false}
     depends_on:
       postgres:
         condition: service_healthy
-    restart: 'no'
+    restart: 'always'
 
   # HAIP API
   api:

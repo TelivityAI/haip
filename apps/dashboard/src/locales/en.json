@@ -96,6 +96,7 @@
     "users": "Users"
   },
   "bookingEngine": {
+    "accentColor": "Accent Color",
     "active": "active",
     "autoConfirm": "Auto-confirm paid bookings",
     "branding": "Branding",
@@ -125,7 +126,6 @@
     "noRoomTypes": "No room types",
     "percentageLabel": "Percentage",
     "primaryColor": "Primary Color",
-    "accentColor": "Accent Color",
     "promptLabel": "Label for this publishable key (e.g. \"Marketing site\")",
     "publishableKeys": "Publishable Keys",
     "ratePlans": "Rate Plans",
@@ -835,7 +835,7 @@
     },
     "uploadRoomingList": "Upload Rooming List"
   },
-  "guests": {
+    "guests": {
     "ageYears": "{{age}} years",
     "changeGuest": "Change selected guest",
     "company": "Company",
@@ -990,6 +990,8 @@
     "nationality": "Nationality"
   },
   "header": {
+    "allProperties": "All Properties",
+    "help": "Help",
     "language": "Language",
     "logout": "Logout",
     "notifications": "Notifications",
@@ -998,9 +1000,7 @@
     "selectProperty": "Select Property",
     "statusLive": "Live",
     "statusOffline": "Offline",
-    "user": "user",
-    "allProperties": "All Properties",
-    "help": "Help"
+    "user": "user"   
   },
   "houseAccounts": {
     "accounts": "Accounts",
@@ -1348,15 +1348,15 @@
         "manage": "Assign / Inspect Housekeeping",
         "read": "View Housekeeping"
       },
-      "ops": {
-        "manage": "Manage Property Ops",
-        "read": "View Property Ops"
-      },
-      "media": {
+       "media": {
         "manage": "Manage Property Photos"
       },
       "nightaudit": {
         "run": "Run Night Audit"
+      },
+      "ops": {
+        "manage": "Manage Property Ops",
+        "read": "View Property Ops"
       },
       "rateplans": {
         "manage": "Manage Rate Plans",
